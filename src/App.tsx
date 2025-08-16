@@ -87,8 +87,8 @@ function App() {
     console.log(info);
     const { destination, source } = info;
     if (!destination) return; //destination이 정의 되지 않았을 때, 함수종료
+    // same board movement
     if (destination?.droppableId === source.droppableId) {
-      // same board movement
       setToDos((allBoards) => {
         const boardCopy = [...allBoards[source.droppableId]]; //source의 droppableId로 부터 array복사과정
         const taskObj = boardCopy[source.index]; //toDo object전체를 가져옴
@@ -102,14 +102,18 @@ function App() {
         };
       });
     }
+    // cross board movment
     if (destination.droppableId !== source.droppableId) {
-      // cross board movment
       setToDos((allBoards) => {
         const sourceBoard = [...allBoards[source.droppableId]]; //이동이 시작된 지점의 boardId를 얻음
         const taskObj = sourceBoard[source.index];
-        const destinationBoard = [...allBoards[destination.droppableId]]; //움직임이 끝나는 boardId를 얻음
         sourceBoard.splice(source.index, 1);
-        destinationBoard.splice(destination?.index, 0, taskObj);
+        const destinationBoard = [...allBoards[destination.droppableId]]; //움직임이 끝나는 boardId를 얻음
+        const updateTask = {
+          ...taskObj,
+          isDone: destination.droppableId === "Done",
+        };
+        destinationBoard.splice(destination.index, 0, updateTask);
         return {
           ...allBoards,
           [source.droppableId]: sourceBoard,
@@ -117,7 +121,23 @@ function App() {
         };
       });
     }
-    // if (!destination) return; // 자리 이동이 없을 경우, 아래의 setToDos실행없이 return
+    // done 보드 이동시 취소선 구현(위, crossBoard랑 로직통합)
+    /*     if (destination.droppableId === "done") {
+      setToDos((allBoards) => {
+        const sourceBoard = [...allBoards[source.droppableId]]; // 원래 보드 상태 복사
+        const taskObj = sourceBoard[source.index];
+        const destinationBoard = [
+          ...allBoards[destination.droppableId],
+          { ...taskObj, isDone: true },
+        ];
+        sourceBoard.splice(source.index, 1);
+        return {
+          ...allBoards,
+          [source.droppableId]: sourceBoard,
+          [destination.droppableId]: destinationBoard,
+        };
+      });
+    } */
   };
   return (
     <DragDropContext onDragEnd={onDragEnd}>

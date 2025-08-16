@@ -1,19 +1,24 @@
 import { atom } from "recoil";
+import { recoilPersist } from "recoil-persist";
 
 export interface ITodo {
   id: number;
   text: string;
+  isDone: boolean; //done보드에 취소선 구현을 위한 prop
 }
 
 interface IToDoState {
   [key: string]: ITodo[]; //key는 문자열, 해당 값은 문자열 배열
 }
 
+const { persistAtom } = recoilPersist();
+
 export const toDosState = atom<IToDoState>({
   key: "toDo",
   default: {
-    "To Do": [],
-    Doing: [],
-    Done: [],
+    "To Do": [], //boardId
+    Doing: [], //boardId
+    Done: [], //boardId
   },
+  effects_UNSTABLE: [persistAtom],
 });

@@ -58,18 +58,57 @@ interface IForm {
   toDo: string;
 }
 
+interface IHandelDelete {
+  onDeleteClick: (toDoId: number) => void;
+}
+
+interface IUpdate {
+  onUpdateClick: (toDoId: number, newText: string) => void;
+}
+
 function Board({ toDos, boardId }: IBoardProps) {
-  const setToDos = useSetRecoilState(toDosState);
-  const { register, setValue, handleSubmit } = useForm<IForm>();
+  const setToDos = useSetRecoilState(toDosState); //State를 가짐
+  const { register, setValue, handleSubmit } = useForm<IForm>(); // task입력 부분 담당
   const onValid = ({ toDo }: IForm) => {
+    //새로운 객체생성 담당
     const newToDo = {
-      id: Date.now(),
+      id: Date.now(), //toDoId
       text: toDo,
+      isDone: false, // done 보드 , 취소선 구현
     };
     setToDos((allBoard) => {
-      return { ...allBoard, [boardId]: [...allBoard[boardId], newToDo] };
+      return { ...allBoard, [boardId]: [newToDo, ...allBoard[boardId]] };
     });
     setValue("toDo", "");
+  };
+  //삭제를 담당하는 로직
+  const onDeleteClick: IHandelDelete["onDeleteClick"] = (toDoId) => {
+    setToDos((allBoard) => {
+      const boardCopy = [...allBoard[boardId]];
+      const newBoard = boardCopy.filter((toDo) => toDo.id !== toDoId);
+      console.log(newBoard);
+      return {
+        ...allBoard,
+        [boardId]: newBoard,
+      };
+    });
+  };
+  //수정을 담당하는 로직
+  const onUpdateClick: IUpdate["onUpdateClick"] = (toDoId, newText) => {
+    setToDos((allBoards) => {
+      const newBoard = allBoards[boardId].map((toDo) =>
+        toDo.id === toDoId
+          ? {
+              ...toDo,
+              text: newText,
+            }
+          : toDo
+      );
+      return {
+        ...allBoards,
+        [boardId]: newBoard,
+      };
+    });
   };
   return (
     <Wrapper>
@@ -95,6 +134,9 @@ function Board({ toDos, boardId }: IBoardProps) {
                 index={index}
                 toDoId={toDo.id}
                 toDoText={toDo.text}
+                onDeleteClick={onDeleteClick}
+                onUpdateClick={onUpdateClick}
+                isDone={toDo.isDone}
               />
             ))}
             {magic.placeholder}
